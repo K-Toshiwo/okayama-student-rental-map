@@ -2,11 +2,10 @@
   "schema_version": 1,
   "campus_id": "okayama_shikata",
   "name": "岡山大学鹿田キャンパス",
-  "publication_status": "draft_not_verified",
+  "address": "岡山県岡山市北区鹿田町2丁目5番1号",
   "reference": {
-    "repo": "K-Toshiwo/okayama-student-rental-map",
     "commit": "fee0ca40ef077f20ac231feeaf0bf40257f8451b",
-    "html": "print_vector_slim.html"
+    "html": "../print_vector_slim.html"
   },
   "layout": {
     "paper": "A3",
@@ -15,49 +14,20 @@
     "height_mm": 420,
     "margin_mm": 10
   },
-  "university": {
-    "address": "岡山県岡山市北区鹿田町2丁目5番1号",
-    "official_access": "https://www.okayama-u.ac.jp/tp/access/access_5.html",
-    "official_campus_map": "https://www.okayama-u.ac.jp/user/hospital/index313.html",
-    "main_gate": {
-      "label": "医学部正門",
-      "latitude": null,
-      "longitude": null,
-      "status": "coordinate_unverified"
-    },
-    "other_gates": [
-      {
-        "label": "病院正門",
-        "latitude": null,
-        "longitude": null,
-        "status": "coordinate_unverified"
-      }
-    ],
-    "boundary_geojson": null,
-    "buildings_geojson": null
-  },
   "radius_m": 2000,
-  "stations_candidates": [
-    "岡山駅",
-    "大元駅"
+  "landmarks": "./data/landmarks.json",
+  "facilities": "./data/facilities.geojson",
+  "areas": [
+    {"name":"鹿田町・大学病院周辺","lat":34.6517,"lon":133.9187,"rx":0.0054,"ry":0.0038,"color":"#4dc3bf"},
+    {"name":"大元・東古松周辺","lat":34.6474,"lon":133.9132,"rx":0.0061,"ry":0.0041,"color":"#ffb45d"}
   ],
-  "residential_area_candidates": [
-    "鹿田町・大学病院周辺",
-    "大元・東古松",
-    "岡山駅・中心市街地"
-  ],
-  "facilities": {
-    "source": null,
-    "verified": false
-  },
-  "validation": {
-    "geographic_data": false,
-    "screen": false,
-    "pdf": false
-  },
-  "notes": [
-    "正門座標は公式構内図と実在道路・OSMノード照合まで設定しない。",
-    "mainに既存版を維持。下書きHTMLは津島版の単純複製であり公開適合ではない。",
-    "徒歩10分到達圏は経路ネットワークデータ作成まで未確定。"
-  ]
+  "okayama_station_walk_10min": "../data/okayama_station_walk_10min_valhalla_20261129.geojson",
+  "sources": {
+    "university_campus_map": "https://www.okayama-u.ac.jp/user/st/nyushika/2027/pdf/bosyuyoko/tiikiwaku2027.pdf",
+    "university_access": "https://www.okayama-u.ac.jp/tp/access/access_5.html",
+    "university_student_housing": "https://www.okayama-u.ac.jp/tp/life/09.html",
+    "municipal_town_names": "https://www.city.okayama.jp/shisei/0000002732.html",
+    "rail": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html",
+    "osm_attribution": "https://www.openstreetmap.org/copyright"
+  }
 }
