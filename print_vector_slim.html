@@ -963,6 +963,39 @@ fetch("./data/okayama_station_walk_10min_valhalla_20261129.geojson",{cache:"no-s
 const halo=path.cloneNode(true);halo.setAttribute("stroke","#ffffff");halo.setAttribute("stroke-width","7");halo.setAttribute("stroke-dasharray","10 6");
 // Keep the 2km boundary above the advisory colored areas and below the facility icons.
 overlay.appendChild(halo);overlay.appendChild(path);
+ // Campus boundary: three separate OSM relation 6605128 outer rings, never inferred.
+ document.body.dataset.campusBoundaryStatus="loading";
+ fetch("./data/tsushima_campus_boundary_osm_20261129.geojson",{cache:"no-store"})
+ .then(response=>{if(!response.ok)throw Error("Campus boundary HTTP "+response.status);return response.json();})
+ .then(data=>{
+   if(data.type!=="FeatureCollection"||data.features?.length!==3)throw Error("Three campus polygons required");
+   const paths=data.features.map(f=>{
+     if(f.properties?.osm_relation!==6605128||f.geometry?.type!=="Polygon")throw Error("Campus polygon source invalid");
+     return f.geometry.coordinates.map(ring=>{
+       if(ring.length<4||ring[0][0]!==ring.at(-1)[0]||ring[0][1]!==ring.at(-1)[1])throw Error("Unclosed campus ring");
+       return ring.map(([lon,lat],i)=>{const p=locate({lat,lon});return (i?"L":"M")+p.x.toFixed(2)+","+p.y.toFixed(2)}).join(" ")+" Z";
+     }).join(" ");
+   });
+   const group=document.createElementNS("http://www.w3.org/2000/svg","g");
+   group.setAttribute("id","tsushima-campus-boundary");
+   for(const d of paths){
+     for(const [color,width] of [["#ffffff",5.5],["#233a71",3.5]]){
+       const edge=document.createElementNS("http://www.w3.org/2000/svg","path");
+       edge.setAttribute("d",d);edge.setAttribute("fill","none");edge.setAttribute("stroke",color);
+       edge.setAttribute("stroke-width",width);edge.setAttribute("stroke-dasharray","2 6");
+       edge.setAttribute("stroke-linecap","round");edge.setAttribute("stroke-linejoin","round");
+       group.appendChild(edge);
+     }
+   }
+   overlay.appendChild(group);
+   document.body.dataset.campusBoundaryStatus="loaded";
+   document.body.dataset.campusBoundaryCount=String(paths.length);
+ }).catch(error=>{
+   document.body.dataset.campusBoundaryStatus="failed";
+   document.getElementById("warning").textContent+=" 大学敷地境界未取得";
+   console.warn("Campus boundary snapshot unavailable",error);
+ });
+
 // Keep the remaining 2 km caption immediately above the northernmost
 // point of the ACTUAL projected dotted circle, rather than at a fixed map corner.
 const circleNorth=Array.from({length:121},(_,i)=>locate(dest(i*3)))
