@@ -898,7 +898,7 @@ function createAreaFade(id,color,settings){
   gradient.setAttribute("cx","50%");gradient.setAttribute("cy","50%");
   gradient.setAttribute("r","50%");
  }
- for(const [offset,opacity] of [["0%","0.351"],["35%","0.234"],["70%","0.0975"],["85%","0.055"],["100%","0"]]){
+ for(const [offset,opacity] of [["0%","0.5265"],["35%","0.351"],["70%","0.14625"],["85%","0.0825"],["100%","0"]]){
   const stop=document.createElementNS("http://www.w3.org/2000/svg","stop");
   stop.setAttribute("offset",offset);stop.setAttribute("stop-color",color);
   stop.setAttribute("stop-opacity",opacity);
