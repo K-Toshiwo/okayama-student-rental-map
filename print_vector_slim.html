@@ -882,13 +882,38 @@ const projected=all.map(x=>proj(x,0)),xx=projected.map(x=>x.x),yy=projected.map(
 let path=document.createElementNS("http://www.w3.org/2000/svg","path");
 let d=Array.from({length:121},(_,i)=>{let p=locate(dest(i*3));return(i?"L":"M")+p.x.toFixed(2)+","+p.y.toFixed(2)}).join(" ")+"Z";
 path.setAttribute("d",d);path.setAttribute("fill","none");path.setAttribute("stroke","#087e43");path.setAttribute("stroke-width","4");path.setAttribute("stroke-dasharray","10 6");
-for(const a of areas){
+// Area colors softly fade from each center, without boundary outlines.
+// The separate university 2km reference circle retains its dotted boundary.
+const areaGradientDefs=document.createElementNS("http://www.w3.org/2000/svg","defs");
+overlay.appendChild(areaGradientDefs);
+function createAreaFade(id,color,settings){
+ const gradient=document.createElementNS("http://www.w3.org/2000/svg","radialGradient");
+ gradient.setAttribute("id",id);
+ if(settings){
+  gradient.setAttribute("gradientUnits","userSpaceOnUse");
+  gradient.setAttribute("cx",settings.x.toFixed(2));
+  gradient.setAttribute("cy",settings.y.toFixed(2));
+  gradient.setAttribute("r",settings.radius.toFixed(2));
+ }else{
+  gradient.setAttribute("cx","50%");gradient.setAttribute("cy","50%");
+  gradient.setAttribute("r","50%");
+ }
+ for(const [offset,opacity] of [["0%","0.27"],["35%","0.18"],["70%","0.075"],["100%","0"]]){
+  const stop=document.createElementNS("http://www.w3.org/2000/svg","stop");
+  stop.setAttribute("offset",offset);stop.setAttribute("stop-color",color);
+  stop.setAttribute("stop-opacity",opacity);
+  gradient.appendChild(stop);
+ }
+ areaGradientDefs.appendChild(gradient);
+ return "url(#"+id+")";
+}
+for(const [index,a] of areas.entries()){
  const middle=locate(a),east=locate({lat:a.lat,lon:a.lon+a.rx}),north=locate({lat:a.lat+a.ry,lon:a.lon});
  const ellipse=document.createElementNS("http://www.w3.org/2000/svg","ellipse");
  ellipse.setAttribute("cx",middle.x);ellipse.setAttribute("cy",middle.y);
  ellipse.setAttribute("rx",Math.abs(east.x-middle.x));ellipse.setAttribute("ry",Math.abs(north.y-middle.y));
- ellipse.setAttribute("fill",a.color);ellipse.setAttribute("fill-opacity","0.12");
- ellipse.setAttribute("stroke",a.color);ellipse.setAttribute("stroke-width","2.5");ellipse.setAttribute("stroke-dasharray","6 4");
+ ellipse.setAttribute("fill",createAreaFade("residential-area-fade-"+index,a.color));
+ ellipse.setAttribute("stroke","none");
  overlay.appendChild(ellipse);areaElements.push(ellipse);
 }
 // Valhalla pedestrian road-network isochrone, saved as a versioned local
@@ -911,13 +936,15 @@ fetch("./data/okayama_station_walk_10min_valhalla_20261129.geojson",{cache:"no-s
     }).join(" ")+" Z").join(" ");
     const shape=document.createElementNS("http://www.w3.org/2000/svg","path");
     shape.setAttribute("d",pathData);
-    shape.setAttribute("fill","#ac95e8");
-    shape.setAttribute("fill-opacity","0.15");
+    // Fade from Okayama Station, clipped to the true walking-route polygon.
+    const stationCenter=locate(station);
+    const radius=Math.max(1,...polygon.flat().map(([lon,lat])=>{
+      const p=locate({lat,lon});return Math.hypot(p.x-stationCenter.x,p.y-stationCenter.y);
+    }));
+    shape.setAttribute("fill",createAreaFade("okayama-walk-fade-"+polygons,
+      "#ac95e8",{x:stationCenter.x,y:stationCenter.y,radius}));
     shape.setAttribute("fill-rule","evenodd");
-    shape.setAttribute("stroke","#9982d5");
-    shape.setAttribute("stroke-width","2.3");
-    shape.setAttribute("stroke-dasharray","6 4");
-    shape.setAttribute("stroke-linejoin","round");
+    shape.setAttribute("stroke","none");
     shape.style.display=document.getElementById("show-areas").checked?"":"none";
     // Draw alongside the existing two advisory area ellipses, behind the 2km boundary.
     overlay.insertBefore(shape,halo);
