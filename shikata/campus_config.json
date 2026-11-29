@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "campus_id": "okayama_shikata",
+  "name": "岡山大学鹿田キャンパス",
+  "publication_status": "draft_not_verified",
+  "reference": {
+    "repo": "K-Toshiwo/okayama-student-rental-map",
+    "commit": "fee0ca40ef077f20ac231feeaf0bf40257f8451b",
+    "html": "print_vector_slim.html"
+  },
+  "layout": {
+    "paper": "A3",
+    "orientation": "portrait",
+    "width_mm": 297,
+    "height_mm": 420,
+    "margin_mm": 10
+  },
+  "university": {
+    "address": "岡山県岡山市北区鹿田町2丁目5番1号",
+    "official_access": "https://www.okayama-u.ac.jp/tp/access/access_5.html",
+    "official_campus_map": "https://www.okayama-u.ac.jp/user/hospital/index313.html",
+    "main_gate": {
+      "label": "医学部正門",
+      "latitude": null,
+      "longitude": null,
+      "status": "coordinate_unverified"
+    },
+    "other_gates": [
+      {
+        "label": "病院正門",
+        "latitude": null,
+        "longitude": null,
+        "status": "coordinate_unverified"
+      }
+    ],
+    "boundary_geojson": null,
+    "buildings_geojson": null
+  },
+  "radius_m": 2000,
+  "stations_candidates": [
+    "岡山駅",
+    "大元駅"
+  ],
+  "residential_area_candidates": [
+    "鹿田町・大学病院周辺",
+    "大元・東古松",
+    "岡山駅・中心市街地"
+  ],
+  "facilities": {
+    "source": null,
+    "verified": false
+  },
+  "validation": {
+    "geographic_data": false,
+    "screen": false,
+    "pdf": false
+  },
+  "notes": [
+    "正門座標は公式構内図と実在道路・OSMノード照合まで設定しない。",
+    "mainに既存版を維持。下書きHTMLは津島版の単純複製であり公開適合ではない。",
+    "徒歩10分到達圏は経路ネットワークデータ作成まで未確定。"
+  ]
+}
