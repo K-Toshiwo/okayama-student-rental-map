@@ -636,7 +636,7 @@ background:#fffffff2;padding:.5mm 2mm;border-radius:2mm;white-space:normal;displ
 </div>
 <div class="facility-guide"><div class="facility-guide-title">🛍️ 暮らしに役立つ！周辺の生活施設 <span>※店舗名・所在地は下記一覧で確認できます</span></div><div id="facility-items" class="facility-items"></div></div><div class="area-legend"><b>住まい探しのエリア目安：</b><span><i style="background:#4dc3bf"></i>津島周辺</span><span><i style="background:#ffb45d"></i>北方・法界院周辺</span><span><i style="background:#ac95e8"></i>岡山駅徒歩10分目安</span><span>🚄 新幹線：<b style="color:#167f8b">青緑＋白破線</b> ／ 🚃 在来線：<b style="color:#3b434b">黒＋白破線</b></span><span>※徒歩10分は歩行経路に沿った推定範囲。出入口・信号待ち・歩行速度で異なります。</span></div>
 <div class="footer" id="legend"><span>🎓 岡山大学正門</span><span>🚉 法界院駅・岡山駅</span><span>地図：© OpenStreetMap contributors / © OpenMapTiles</span></div>
-<div class="footnote">※現在は配布前の確認用原版です。色分けは住まい探しの説明用で、物件の分布・家賃・行政上の境界ではありません。施設の位置・掲載条件は配布前に再確認してください。 <span id="warning"></span></div>
+<div class="footnote">※現在は配布前の確認用原版です。 紺色点線は大学敷地（OSM）、門付近の表示は通行条件・開門時間を大学へ確認してください。色分けは住まい探しの説明用で、物件の分布・家賃・行政上の境界ではありません。施設の位置・掲載条件は配布前に再確認してください。 <span id="warning"></span></div>
 </article>
 <script>
 "use strict";
@@ -1048,6 +1048,37 @@ for(const group of groups){
  }
  const names=group.places.map(k=>k.name).join("／");el.title=names;el.setAttribute("aria-label",names);pins.appendChild(el);
 }
+
+// Campus access labels: official campus map identifies west/east gates;
+ // exact OSM approach-road nodes, NOT bus-stop or bicycle-rental coordinates.
+ // Gate opening/access hours are not inferred. Label as vicinity where gate hardware is unverified.
+ const campusAccessPoints=[
+   {name:"正門",lat:gate.lat,lon:gate.lon,dx:-32,dy:24,main:true,source:"existing approved gate coordinate"},
+   {name:"西門付近",lat:34.6877039,lon:133.9196800,dx:-47,dy:-25,osmNode:12153492988,source:"OSM crossing on west gate approach; official campus map"},
+   {name:"東門付近",lat:34.6878642,lon:133.9232348,dx:45,dy:-25,osmNode:4807070299,source:"OSM service road/bridge node on east gate approach; official campus map"}
+ ];
+ let campusAccessCount=0;
+ for(const item of campusAccessPoints){
+   const p=locate(item);if(p.x<0||p.y<0||p.x>mapWidth()||p.y>mapHeight())continue;
+   const x=p.x+item.dx,y=p.y+item.dy;
+   const ns="http://www.w3.org/2000/svg";
+   const leader=document.createElementNS(ns,"path");
+   leader.setAttribute("d","M"+p.x+","+p.y+" L"+x+","+y);
+   leader.setAttribute("fill","none");leader.setAttribute("stroke","#233a71");leader.setAttribute("stroke-width","1.3");
+   overlay.appendChild(leader);
+   if(!item.main){
+     const dot=document.createElement("div");dot.className="campus-access-dot";
+     dot.style.cssText="position:absolute;transform:translate(-50%,-50%);width:10px;height:10px;border:2px solid white;border-radius:50%;background:#233a71;z-index:11;box-shadow:0 0 0 1px #233a71;";
+     dot.style.left=p.x+"px";dot.style.top=p.y+"px";pins.appendChild(dot);
+   }
+   const label=document.createElement("div");label.className="campus-access-label";
+   label.style.cssText="position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#fff;border:1px solid #233a71;border-radius:4px;padding:2px 5px;color:#233a71;font-size:11px;font-weight:800;line-height:1.1;z-index:12;pointer-events:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact;";
+   label.style.left=x+"px";label.style.top=y+"px";label.textContent=item.name;
+   label.title=item.name+(item.main?"":"（通行条件・開門時間は大学へ確認）");
+   label.setAttribute("aria-label",label.title);pins.appendChild(label);campusAccessCount++;
+ }
+ document.body.dataset.campusAccessCount=String(campusAccessCount);
+ document.body.dataset.campusAccessSource="official-map-and-osm-approach-nodes";
 
 /* Convenience-store full-map density preview (shop=convenience, OSM).
    No display cap, marker clustering, or 2km filter. */
