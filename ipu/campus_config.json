@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "campus_id": "ipu_okayama",
+  "name": "IPU・環太平洋大学",
+  "radius_m": 2000,
+  "landmarks": "./data/landmarks.json",
+  "facilities": "./data/facilities.geojson",
+  "areas": [
+    {
+      "name": "瀬戸駅周辺",
+      "lat": 34.734579585213076,
+      "lon": 134.04190076703858,
+      "rx": 0.009,
+      "ry": 0.007,
+      "color": "#4dc3bf"
+    },
+    {
+      "name": "東岡山駅周辺",
+      "lat": 34.685595,
+      "lon": 133.98719499999999,
+      "rx": 0.01,
+      "ry": 0.006,
+      "color": "#ffb45d"
+    },
+    {
+      "name": "上道駅周辺",
+      "lat": 34.69931,
+      "lon": 134.020645,
+      "rx": 0.008,
+      "ry": 0.006,
+      "color": "#ac95e8"
+    }
+  ],
+  "sources": {
+    "access": "https://ipu-japan.ac.jp/access/",
+    "bus": "https://ipu-japan.ac.jp/access/bus/",
+    "campus": "https://ipu-japan.ac.jp/campus/"
+  }
+}
