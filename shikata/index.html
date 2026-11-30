@@ -600,6 +600,7 @@ background:#fffffff2;padding:.5mm 2mm;border-radius:2mm;white-space:normal;displ
  .page .advice-panel,.page .key-panel{top:339mm!important;height:25mm!important}
  .page .map-shell .map-banner{top:43mm!important}
 }
+.map .basemap-raster{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;}
 .map .tram-stop-label {font-size:9px!important;padding:1px 3px!important;color:#525c64}
 .page .advice-pink{background:#e8f8f7;border-color:#c3eee9}
 .page .advice-pink b{color:#177d79;background:#d6f1ec}
@@ -710,7 +711,7 @@ function renderFacilityList(){
  }
 }
 const rad=Math.PI/180,earth=6378137,map=document.getElementById("map"),tiles=document.getElementById("tiles"),overlay=document.getElementById("overlay"),pins=document.getElementById("pins"),button=document.getElementById("print"),status=document.getElementById("status");
-let zoom=14,center,ready=false,vectorMap;
+let zoom=14,center,ready=false,vectorMap,backgroundRaster;
 // A3 physical CSS dimensions (390mm × 216mm at 96 CSS px/in). Avoid viewport-dependent layout on print preview.
 const PRINT_W=277*96/25.4,PRINT_H=400*96/25.4;
 const mapWidth=()=>map.clientWidth||PRINT_W,mapHeight=()=>map.clientHeight||PRINT_H;
@@ -942,9 +943,26 @@ const projected=all.map(x=>proj(x,0)),xx=projected.map(x=>x.x),yy=projected.map(
     document.getElementById("warning").textContent="地図読み込みエラー";}
   });
  }catch(err){
-  status.textContent="ベクター地図初期化エラー："+err.message;
-  document.getElementById("warning").textContent="地図初期化エラー";return;
+  console.warn("WebGLを初期化できないため、保存済みの地図を使用します",err.message);
+  vectorMap=undefined;
+  tiles.replaceChildren();
+  try{
+   const image=new Image();
+   image.className="basemap-raster";
+   image.alt="鹿田キャンパス周辺の道路・鉄道・町界";
+   image.src="./data/basemap-print.webp";
+   await image.decode();
+   tiles.append(image);
+   backgroundRaster=image;
+   document.body.dataset.railwayDataStatus="loaded";
+   document.body.dataset.townBoundaryStatus="loaded";
+  }catch(error){
+   status.textContent="保存済みの背景地図を読み込めませんでした。";
+   document.getElementById("warning").textContent="背景地図未取得";
+   return;
+  }
  }
+ document.body.dataset.basemapMode=backgroundRaster?"raster":"webgl";
  overlay.setAttribute("viewBox","0 0 "+mapWidth()+" "+mapHeight());
 let path=document.createElementNS("http://www.w3.org/2000/svg","path");
 let d=Array.from({length:121},(_,i)=>{let p=locate(dest(i*3));return(i?"L":"M")+p.x.toFixed(2)+","+p.y.toFixed(2)}).join(" ")+"Z";
@@ -1394,15 +1412,26 @@ document.body.dataset.facultyAreaLabels=String(facultyCount);
 document.body.dataset.facultySource="university-map-and-osm-building";
 
 
-vectorMap.on("idle",()=>{
- const layers=["railwayDataStatus","campusBoundaryStatus","townBoundaryStatus","busStopFetchStatus","stationWalkAreaStatus"];
- ready=vectorMap.areTilesLoaded()&&layers.every(key=>document.body.dataset[key]==="loaded");
+const requiredLayers=["railwayDataStatus","campusBoundaryStatus","townBoundaryStatus",
+ "busStopFetchStatus","stationWalkAreaStatus"];
+function updateReadiness(){
+ const modes=document.body.dataset;
+ ready=Boolean(backgroundRaster||vectorMap?.areTilesLoaded())&&requiredLayers.every(key=>modes[key]==="loaded");
  button.disabled=!ready;
  button.textContent=ready?"A3縦のPDFを作成":"地図・施設を読み込み中…";
- if(ready)status.textContent="地図・鉄道・施設データの描画完了";
- if(ready&&document.getElementById("warning").textContent==="地図読み込みエラー")document.getElementById("warning").textContent="";
- else if(layers.some(key=>document.body.dataset[key]==="failed"))status.textContent="地図に未取得のデータがあります";
-});
+ if(ready){
+  status.textContent=backgroundRaster?"地図・施設データの描画完了（保存済み背景地図）":"地図・鉄道・施設データの描画完了";
+  if(document.getElementById("warning").textContent==="地図読み込みエラー")document.getElementById("warning").textContent="";
+ }else if(requiredLayers.some(key=>modes[key]==="failed")){
+  status.textContent="地図に未取得のデータがあります";
+ }
+}
+const stateObserver=new MutationObserver(updateReadiness);
+stateObserver.observe(document.body,{attributes:true,attributeFilter:requiredLayers.map(
+ key=>"data-"+key.replace(/[A-Z]/g,c=>"-"+c.toLowerCase())
+)});
+vectorMap?.on("idle",updateReadiness);
+updateReadiness();
 }
 // Print Chrome's map as a normal image instead of asking Chromium's print
 // renderer to re-rasterize a live WebGL map canvas. Map labels/overlays remain
@@ -1416,6 +1445,7 @@ function removePrintRaster(){
 window.addEventListener("afterprint",removePrintRaster);
 async function printStudentMap(){
  if(!ready||printBusy)return;
+ if(backgroundRaster){window.print();return}
  printBusy=true;
  button.disabled=true;button.textContent="印刷用画像を準備中…";
  try{
