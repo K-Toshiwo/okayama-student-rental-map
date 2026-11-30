@@ -316,8 +316,13 @@ background:#fffffff2;padding:.5mm 2mm;border-radius:2mm;white-space:normal;displ
  transform:none!important;image-rendering:auto!important;
 }
 .heading.native-banner-heading .native-heading-copy{
- position:absolute!important;left:54mm!important;right:43mm!important;top:6.6mm!important;
+ position:absolute!important;left:54mm!important;right:43mm!important;top:2.6mm!important;
  display:block!important;text-align:center!important;z-index:6!important;
+}
+.heading.native-banner-heading .native-heading-copy .title-campus{
+ margin:0 0 .4mm!important;color:#44241d!important;
+ font-size:14pt!important;line-height:1.15!important;
+ -webkit-text-stroke:.35px #44241d!important;
 }
 .heading.native-banner-heading .native-heading-copy h1{
  display:flex!important;justify-content:center!important;align-items:baseline!important;
@@ -434,6 +439,7 @@ background:#fffffff2;padding:.5mm 2mm;border-radius:2mm;white-space:normal;displ
 
 /* Pop rounded font refinement: header typography only, all map layers untouched.
    Preserve verified dark/pink/blue glyph fills and same-color weight stroke. */
+.heading.native-banner-heading .native-heading-copy .title-campus,
 .heading.native-banner-heading .native-heading-copy h1,
 .heading.native-banner-heading .native-heading-copy h1 .title-university,
 .heading.native-banner-heading .native-heading-copy h1 .title-rent,
@@ -624,11 +630,12 @@ background:#fffffff2;padding:.5mm 2mm;border-radius:2mm;white-space:normal;displ
 </style><link href="https://unpkg.com/maplibre-gl@5.9.0/dist/maplibre-gl.css" rel="stylesheet"><script src="https://unpkg.com/maplibre-gl@5.9.0/dist/maplibre-gl.js"></script></head><body>
 <div class="toolbar"><strong>鹿田キャンパス｜A3縦</strong><button id="print" disabled>地図画像を読み込み中…</button><span id="status" aria-live="polite">背景地図を取得しています</span><label><input id="show-areas" type="checkbox" checked>エリア目安を表示</label><label>🏪 アイコン <select id="convenience-marker-size" aria-label="コンビニアイコンの大きさ"><option value="14">小 14px</option><option value="18" selected>中 18px</option><option value="22">大 22px</option></select></label><span id="convenience-map-status" aria-live="polite">🏪 コンビニ確認中</span><span id="retail-map-status" aria-live="polite">🛒💊 スーパー・ドラッグ確認中</span><label><input id="show-facilities" type="checkbox" checked>生活施設を表示</label><label><input id="show-bus-stops" type="checkbox" checked> 🚌 バス停を表示</label><span id="bus-map-status" aria-live="polite">🚌 バス停読み込み中</span><span>地図が完全に表示されてからPDF保存してください。</span></div>
 <article class="page">
-<div class="heading native-banner-heading" aria-label="岡山大学 おへや探し生活 MAP">
+<div class="heading native-banner-heading" aria-label="岡山大学 鹿田キャンパス おへや探し生活 MAP">
  <div class="native-banner-sky" aria-hidden="true"><i class="banner-cloud cloud-a"></i><i class="banner-cloud cloud-b"></i><i class="banner-cloud cloud-c"></i></div>
  <div class="native-banner-cherry" aria-hidden="true">🌸</div>
  <div class="student-art" aria-hidden="true"><img class="student-couple-replacement" alt="" src="../assets/student_couple_hd.avif"></div>
  <div class="native-heading-copy">
+  <p class="title-campus">鹿田キャンパス</p>
   <h1><span class="title-university">岡山大学</span><span class="title-rent">おへや探し生活</span><span class="title-map">MAP</span></h1>
   <div class="native-ribbon"><span>はじめての一人暮らしをわかりやすくサポート！</span></div>
  </div>
